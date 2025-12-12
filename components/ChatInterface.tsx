@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Chat } from '@/types/chat'
 import { ChatMessage } from './ChatMessage'
 import { ChatInput } from './ChatInput'
@@ -8,7 +8,7 @@ import { LoadingIndicator } from './LoadingIndicator'
 import { StreamingMessage } from './StreamingMessage'
 import { useChat } from '@/hooks/useChat'
 import { motion } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, MessageSquare, Zap, Shield } from 'lucide-react'
 
 interface ChatInterfaceProps {
   initialChat: Chat
@@ -40,7 +40,7 @@ export function ChatInterface({ initialChat, onChatUpdate }: ChatInterfaceProps)
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="text-center max-w-2xl"
+              className="text-center max-w-3xl"
             >
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
@@ -49,7 +49,7 @@ export function ChatInterface({ initialChat, onChatUpdate }: ChatInterfaceProps)
                 className="relative inline-block mb-8"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-500 rounded-3xl blur-3xl opacity-20 animate-pulse" />
-                <div className="relative w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-2xl shadow-violet-500/30">
+                <div className="relative w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-2xl shadow-violet-500/30">
                   <motion.div
                     animate={{
                       rotate: [0, 5, -5, 0],
@@ -61,7 +61,7 @@ export function ChatInterface({ initialChat, onChatUpdate }: ChatInterfaceProps)
                       ease: 'easeInOut',
                     }}
                   >
-                    <Sparkles className="w-10 h-10 text-white" />
+                    <Sparkles className="w-12 h-12 text-white" />
                   </motion.div>
                 </div>
               </motion.div>
@@ -70,7 +70,7 @@ export function ChatInterface({ initialChat, onChatUpdate }: ChatInterfaceProps)
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
-                className="text-4xl font-bold text-white mb-4 tracking-tight"
+                className="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400"
               >
                 Welcome to Monad AI
               </motion.h2>
@@ -79,60 +79,77 @@ export function ChatInterface({ initialChat, onChatUpdate }: ChatInterfaceProps)
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
-                className="text-gray-400 text-lg mb-8 leading-relaxed"
+                className="text-gray-400 text-lg md:text-xl mb-12 leading-relaxed max-w-2xl mx-auto"
               >
-                Start a conversation with AI on Monad testnet
+                Experience the next generation of AI chat, powered by the Monad testnet. Fast, secure, and intelligent.
               </motion.p>
 
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8"
+                className="grid grid-cols-1 md:grid-cols-3 gap-6"
               >
                 {[
-                  { icon: '💬', title: 'Natural Conversations', desc: 'Chat naturally with AI' },
-                  { icon: '⚡', title: 'Fast Responses', desc: 'Get instant answers' },
-                  { icon: '🔒', title: 'Secure & Private', desc: 'Your data stays safe' },
+                  {
+                    icon: MessageSquare,
+                    title: 'Intelligent Chat',
+                    desc: 'Natural conversations with context-aware responses'
+                  },
+                  {
+                    icon: Zap,
+                    title: 'Lightning Fast',
+                    desc: 'Powered by Monad\'s high-performance infrastructure'
+                  },
+                  {
+                    icon: Shield,
+                    title: 'Secure & Private',
+                    desc: 'Your conversations are protected and private'
+                  },
                 ].map((feature, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.6 + i * 0.1 }}
-                    className="p-4 rounded-xl bg-white/[0.02] border border-white/10 backdrop-blur-sm hover:bg-white/[0.04] transition-all duration-200"
+                    className="group p-6 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-violet-500/30 hover:bg-white/[0.04] transition-all duration-300"
                   >
-                    <div className="text-3xl mb-2">{feature.icon}</div>
-                    <h3 className="text-sm font-medium text-white mb-1">{feature.title}</h3>
-                    <p className="text-xs text-gray-500">{feature.desc}</p>
+                    <div className="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center mb-4 group-hover:bg-violet-500/20 transition-colors">
+                      <feature.icon className="w-6 h-6 text-violet-400 group-hover:text-violet-300" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
+                    <p className="text-sm text-gray-500 leading-relaxed">{feature.desc}</p>
                   </motion.div>
                 ))}
               </motion.div>
             </motion.div>
           </div>
         ) : (
-          <div className="max-w-4xl mx-auto py-8">
-            {chat.messages.map((message, index) => (
-              <motion.div
-                key={message.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <ChatMessage message={message} />
-              </motion.div>
-            ))}
-            {streamingMessage && (
-              <StreamingMessage content={streamingMessage} />
-            )}
-            {isLoading && !streamingMessage && <LoadingIndicator />}
-            <div ref={messagesEndRef} />
+          <div className="max-w-4xl mx-auto py-10 px-4">
+            <div className="space-y-6">
+              {chat.messages.map((message, index) => (
+                <motion.div
+                  key={message.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <ChatMessage message={message} />
+                </motion.div>
+              ))}
+              {streamingMessage && (
+                <StreamingMessage content={streamingMessage} />
+              )}
+              {isLoading && !streamingMessage && <LoadingIndicator />}
+            </div>
+            <div ref={messagesEndRef} className="h-4" />
           </div>
         )}
       </div>
 
-      <ChatInput onSend={sendMessage} disabled={isLoading} />
+      <div className="p-6 pt-2 pb-6 max-w-4xl mx-auto w-full">
+        <ChatInput onSend={sendMessage} disabled={isLoading} />
+      </div>
     </div>
   )
 }
-

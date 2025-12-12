@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, KeyboardEvent, useRef, useEffect } from 'react'
-import { Send, Sparkles } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { Send, Sparkles, Command } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface ChatInputProps {
   onSend: (message: string) => void
@@ -11,6 +11,7 @@ interface ChatInputProps {
 
 export function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [input, setInput] = useState('')
+  const [isFocused, setIsFocused] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSend = () => {
@@ -31,58 +32,80 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto'
-      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px'
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px'
     }
   }, [input])
 
   return (
-    <div className="relative border-t border-white/5 bg-black/40 backdrop-blur-2xl">
-      <div className="absolute inset-0 bg-gradient-to-t from-violet-500/[0.02] to-transparent pointer-events-none" />
-      <div className="relative max-w-4xl mx-auto p-6">
-        <div className="flex gap-3 items-end">
-          <div className="flex-1 relative">
+    <div className="relative w-full">
+      <motion.div
+        animate={{
+          boxShadow: isFocused ? '0 0 20px -5px rgba(139, 92, 246, 0.3)' : '0 0 0px 0px rgba(0,0,0,0)',
+        }}
+        className={`relative rounded-3xl border transition-all duration-300 ${
+          isFocused ? 'bg-white/[0.05] border-violet-500/50' : 'bg-white/[0.02] border-white/10'
+        }`}
+      >
+        <div className="flex items-end gap-2 p-3">
+          <div className="flex-1 relative min-w-0">
             <textarea
               ref={textareaRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask me anything..."
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
+              placeholder="Ask anything..."
               disabled={disabled}
               rows={1}
-              className="w-full bg-white/[0.03] text-white rounded-2xl px-5 py-4 pr-12 resize-none focus:outline-none focus:ring-2 focus:ring-violet-500/50 disabled:opacity-50 disabled:cursor-not-allowed border border-white/10 placeholder-gray-500 transition-all duration-200"
+              className="w-full bg-transparent text-white text-[15px] leading-relaxed px-4 py-3 resize-none focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed placeholder-gray-500/80"
               style={{
-                minHeight: '56px',
+                minHeight: '48px',
                 maxHeight: '200px',
               }}
             />
-            {!input && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                <Sparkles className="w-5 h-5 text-gray-600" />
-              </div>
-            )}
+            <AnimatePresence>
+              {!input && !isFocused && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none"
+                >
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/5 text-[10px] text-gray-500 font-medium">
+                    <Command className="w-3 h-3" />
+                    <span>K</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
+
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={handleSend}
             disabled={disabled || !input.trim()}
-            className="relative group bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white rounded-2xl p-4 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-violet-500/20"
+            className={`p-3 rounded-2xl flex-shrink-0 transition-all duration-200 ${
+              input.trim()
+                ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-violet-500/25'
+                : 'bg-white/5 text-gray-500 hover:bg-white/10'
+            }`}
           >
-            <Send className="w-5 h-5" />
-            {input.trim() && !disabled && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-black"
-              />
+            {input.trim() ? (
+              <Send className="w-5 h-5" />
+            ) : (
+              <Sparkles className="w-5 h-5 opacity-50" />
             )}
           </motion.button>
         </div>
-        <p className="text-xs text-gray-600 mt-3 text-center">
-          Press <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-gray-500">Enter</kbd> to send, <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-gray-500">Shift + Enter</kbd> for new line
+      </motion.div>
+
+      <div className="flex justify-center mt-3">
+        <p className="text-[11px] text-gray-500 flex items-center gap-2">
+          <span>Monad AI can make mistakes. Check important info.</span>
         </p>
       </div>
     </div>
   )
 }
-
